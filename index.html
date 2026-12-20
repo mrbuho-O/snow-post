@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Snow post · A Christmas ornament in Morse</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#142e38;background:#fff9ec;font:17px/1.5 Georgia,serif}main{display:grid;grid-template-columns:55% 45%;min-height:100svh}
+figure{margin:0;background:radial-gradient(ellipse at 42% 42%,#125563,#092c39 65%,#081d2b);display:grid;place-items:center;position:relative;overflow:hidden}
+figure:before{content:'';position:absolute;top:0;height:50%;width:4px;background:linear-gradient(90deg,#bc8c55,#ffe6aa,#9c5e26)}
+#art{width:min(94%,92vh);position:relative;line-height:0;filter:drop-shadow(0 22px 24px #041e2ab0)}
+svg{width:100%;height:auto}section{align-self:center;margin:auto;width:min(78%,440px);padding:46px 0}
+small,label,button,input,#key,.palette{font:600 13px/1.4 Arial,sans-serif;letter-spacing:.08em}small{color:#9e382f;text-transform:uppercase;letter-spacing:.18em}h1{font-size:clamp(54px,7vw,98px);font-weight:normal;line-height:.98;letter-spacing:-.06em;margin:19px 0 15px}
+p{margin:10px 0 24px}label{display:block;color:#264957;letter-spacing:0;font-size:15px}label span{font-size:13px;font-weight:400;float:right}
+input{display:block;width:100%;margin-top:7px;padding:12px 14px;font-size:23px;background:#fffcf6;color:#102c38;border:1px solid #9fa4a0;border-radius:6px;letter-spacing:.14em}
+#key{display:flex;gap:6px;margin:12px 0 15px;min-height:54px}
+#key div{background:#ece7d9;text-align:center;border-radius:5px;width:16%;padding:5px 0}
+#key b{display:block;color:#832f22;font:700 16px/1.25 monospace;letter-spacing:0}
+.note{font-size:16px;line-height:1.45;margin-bottom:20px}
+button{color:#fff9ee;background:#962e25;border:1px solid #962e25;padding:13px 15px;border-radius:6px;cursor:pointer;letter-spacing:.01em;font-size:15px}
+button+button{background:none;color:#87291f}
+button:disabled{opacity:.5;cursor:default}
+button:hover{box-shadow:0 2px 6px #55230a44}
+nav{display:flex;gap:10px;flex-wrap:wrap}
+footer{font:13px/1.5 Arial,sans-serif;color:#496168;margin-top:18px}
+aside{display:none}
+@media(max-width:780px){main{display:block}figure{height:min(98vw,48svh)}#art{width:min(98vw,48svh)}section{width:min(88%,475px);padding:24px 0 32px}h1{font-size:56px;margin:10px 0}p{margin:9px 0 18px;font-size:16px}}
+@media print{body{background:white;color:#142e38}main{display:none}aside{display:block;padding:7mm;text-align:center}aside svg{width:111mm;display:block;margin:auto}aside p{max-width:145mm;margin:3mm auto;font-size:12pt}aside h2{margin:3mm 0;font-weight:normal}#abc{display:grid;grid-template-columns:repeat(4,1fr);font:11pt/1.55 monospace;text-align:left;width:126mm;margin:6mm auto;border:1px dashed #96866b;padding:5mm}#abc b{white-space:pre}}
+</style>
+<main><figure><div id="art"></div></figure>
+<section>
+<small>Christmas 2026 &nbsp; / &nbsp; Paper ornaments</small>
+<h1>Snow post</h1>
+<p>Hide a word in a snowflake. Each branch carries one letter in Morse code.</p>
+<label for="word">Your secret word <span>1 to 6 letters, A to Z</span></label>
+<input id="word" maxlength="6" autocomplete="off" spellcheck="false" value="WARMTH" aria-describedby="hint">
+<div id="key" role="status"></div>
+<p class="note" id="hint">Start at the top and move clockwise. Read the gold dots and dashes inside each dark stripe from the center out.</p>
+<nav><button id="print">Print with decoder</button><button id="save">Save ornament</button></nav>
+<footer>Cut around the gold rim, pierce the small hole and thread a ribbon through it. Keep the decoder as a gift tag. Your word stays in this browser.</footer>
+</section></main>
+<aside><div id="copy"></div><h2>A Christmas message for you</h2><p>Cut around the ornament and punch the little hole at the top. Add ribbon. Cut out the key below and tuck it into the card.</p><div id="abc"></div></aside>
+<script>
+const $=s=>document.getElementById(s);
+const letters='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const codes='.- -... -.-. -.. . ..-. --. .... .. .--- -.- .-.. -- -. --- .--. --.- .-. ... - ..- ...- .-- -..- -.-- --..'.split(' ');
+const code=k=>codes[letters.indexOf(k)]||'';
+const circle=(x,y,r,f,s='none',w=1)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+f+'" stroke="'+s+'" stroke-width="'+w+'"/>';
+const g=(a,s)=>'<g transform="rotate('+a+')">'+s+'</g>';
+const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+const white='#f3fff5',gold='#ffd588',teal='#73d3c7',ink='#0b3443',red='#bc3526';
+function star(x,y,r,f){return '<path transform="translate('+x+' '+y+') scale('+r+')" d="M0 -1Q.1 -.1 1 0Q.1 .1 0 1Q-.1 .1 -1 0Q-.1 -.1 0 -1Z" fill="'+f+'"/>'}
+function draw(word){
+ const ring=(r,color,w=1)=>circle(0,0,r,'none',color,w);
+ const needle=(y,h,w,c)=>'<path d="M-'+h+' '+(y-h)+' L0 '+y+' L'+h+' '+(y-h)+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" fill="none"/>';
+ function arm(i){
+ let x='<path d="M0 -53V-269" stroke="'+white+'" stroke-width="8" stroke-linecap="round"/>';
+ x+=needle(-71,41,7,teal)+needle(-108,56,9,white)+needle(-148,59,9,white)+needle(-187,43,8,teal)+needle(-220,29,6,white);
+ for(const side of [-1,1]){
+ x+='<g transform="scale('+side+' 1)"><path d="M40 -148v-23 M39 -187v-20 M22 -130l24 -1 M25 -173h23 M27 -214v-16" stroke="'+white+'" stroke-width="6" stroke-linecap="round"/>';
+ x+=circle(59,-207,6,teal)+circle(43,-230,5,white)+circle(56,-164,6,teal)+circle(41,-112,5,white)+circle(30,-249,4,teal)+'</g>';
+ }
+ x+='<rect x="-12" y="-234" width="24" height="164" rx="12" fill="#072434" stroke="#367581" stroke-width="2"/>';
+ const c=code(word[i]),len=c.length;
+ for(let j=0;j<len;j++){
+ const y=-95-j*38;
+ x+=c[j]==='.'?circle(0,y,7,gold):'<rect x="-6" y="'+(y-14)+'" width="12" height="28" rx="6" fill="'+gold+'"/>';
+ }
+ x+=i===0?circle(0,-267,13,red,'#fff2c2',4):star(0,-267,15,white);
+ return g(i*60,x);
+ }
+ function gap(i){
+ let x='<path d="M0 -101V-182 M0 -133L-19 -152 M0 -133L19 -152" stroke="'+teal+'" stroke-width="4" fill="none" stroke-linecap="round"/>';
+ x+=circle(0,-183,4,gold)+star(0,-222,22,gold)+star(0,-222,10,white)+circle(0,-261,4,white);
+ for(const k of [-1,1])x+=star(k*28,-193,7,white)+circle(k*29,-247,4,teal)+circle(k*51,-253,3,gold)+star(k*58,-219,8,white)+circle(k*19,-153,4,white)+circle(k*13,-170,2,gold);
+ return g(i*60+30,x);
+ }
+ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-340 -360 680 700" role="img" aria-label="Round paper snowflake with six branches in Morse code"><defs><radialGradient id="ocean" cx=".35" cy=".27" r=".78"><stop stop-color="#155465"/><stop offset="1" stop-color="#071f34"/></radialGradient><linearGradient id="rim" x2=".7" y2="1"><stop stop-color="#d89645"/><stop offset=".38" stop-color="#fff5c3"/><stop offset=".78" stop-color="#d99741"/><stop offset="1" stop-color="#ffe4a3"/></linearGradient></defs>'+
+ circle(0,0,320,'url(#rim)')+circle(0,0,311,'url(#ocean)')+ring(305,gold,2)+ring(286,'#ceac70',2)+
+ repeat(96,i=>g(i*3.75,i%4?circle(0,-296,2.4,'#e1ba7d'):star(0,-296,7,gold)))+
+ repeat(6,gap)+repeat(6,arm)+ring(66,teal,3)+ring(59,white,2)+circle(0,0,53,ink,gold,2)+
+ repeat(6,i=>g(60*i,'<path d="M0 -48L10 -17L0 0L-10 -17Z" fill="'+gold+'"/><path d="M0 -48L0 0L-10 -17Z" fill="#de8a41"/>'+circle(17,-29,3,white)))+
+ circle(0,0,14,red,white,3)+circle(-3,-4,4,'#ffb8a0')+circle(0,-296,8,'#fff9ec',gold,3)+'</svg>';
+}
+function update(){
+ const w=$('word').value.toUpperCase();
+ const ok=/^[A-Z]{1,6}$/.test(w);
+ $('print').disabled=$('save').disabled=!ok;
+ if(!ok){$('key').textContent='Enter one to six letters from A to Z.';return}
+ $('key').innerHTML=Array.from(w,l=>'<div>'+l+'<b>'+code(l)+'</b></div>').join('');
+ $('art').innerHTML=draw(w);
+ $('copy').innerHTML=draw(w).replaceAll('ocean','ink2').replaceAll('rim','edge2');
+}
+$('abc').innerHTML='<span style="grid-column:1/-1;font:11pt/1.35 Georgia,serif;margin-bottom:3mm">Start at the top and move clockwise. Read the gold dots and dashes inside each dark stripe from the center out. Skip empty stripes.</span>'+Array.from(letters,l=>'<b>'+l+'  '+code(l)+'</b>').join('');
+$('print').onclick=()=>window.print();
+$('save').onclick=()=>{
+ const link=document.createElement('a');
+ link.href=URL.createObjectURL(new Blob([$('art').innerHTML],{type:'image/svg+xml'}));
+ link.download='snow-post.svg';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),4000)
+};
+$('word').oninput=update;update();
+</script></html>
